@@ -31,7 +31,24 @@ export class PocketMarkwhenSettingTab extends PluginSettingTab {
 	productSettingDefinitions(): SettingDefinitionItem[] {
 		return [
 			{ name: 'Local timelines', desc: 'Date filters stay in each open view. Named filters stay in this vault. Timeline files stay in the vault.' },
-			{ name: 'Pro catalog value', visible: () => !this.plugin.pro || proNoticeKind(this.plugin.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'pocket-markwhen', surface: 'settings', detail: PRO_UI.proSummary }); } }, ...(this.plugin.pro ? sponsorsSettingItems(this.plugin.pro, PRO_UI) : []),
+			{
+				name: 'Pro catalog value',
+				visible: () => !this.plugin.pro || proNoticeKind(this.plugin.pro) === 'pitch',
+				render: (setting: Setting) => {
+					setting.settingEl.empty();
+					renderProValueCard(setting.settingEl, {
+						pluginId: 'pocket-markwhen',
+						surface: 'settings',
+						detail: PRO_UI.proSummary,
+						proFeatures: [
+							'Combine multiple Markwhen files into one unified timeline view',
+							'Save and reuse named tag and date range filters across sessions',
+							'Export filtered timelines directly to clean Markdown lists',
+						],
+					});
+				},
+			},
+			...(this.plugin.pro ? sponsorsSettingItems(this.plugin.pro, PRO_UI) : []),
 		];
 	}
 }
