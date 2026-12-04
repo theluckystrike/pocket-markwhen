@@ -110,12 +110,17 @@ export class TimelinePanel extends MarkdownRenderChild {
 	}
 	async combine(paths: string[]): Promise<boolean> {
 		if (!this.requirePro(`Combined files need ${PRO_NAME}.`)) return false;
+		if (!Array.isArray(paths)) return false;
 		const rev = ++this.revision;
 		const sources: TimelineSource[] = [...this.initialSources];
+		const seen = new Set<string>(sources.map((s) => normalizePath(s.path.replace(/\\/g, '/'))));
 		try {
-			for (const path of new Set(paths)) {
-				if (!path || sources.some((s) => s.path === path)) continue;
-				const file = this.plugin.app.vault.getFileByPath(normalizePath(path));
+			for (const rawPath of paths) {
+				if (typeof rawPath !== 'string' || !rawPath.trim()) continue;
+				const cleanPath = normalizePath(rawPath.replace(/\\/g, '/'));
+				if (!cleanPath || seen.has(cleanPath)) continue;
+				seen.add(cleanPath);
+				const file = this.plugin.app.vault.getFileByPath(cleanPath);
 				if (file?.extension === 'mw') sources.push({ path: file.path, source: await this.plugin.app.vault.read(file) });
 			}
 			if (rev !== this.revision || !isPro()) return false;
@@ -123,8 +128,9 @@ export class TimelinePanel extends MarkdownRenderChild {
 		} catch { new Notice('Could not read a selected file.'); return false; }
 	}
 	async saveFilter(name: string): Promise<boolean> {
-		if (!this.requirePro() || !name.trim()) return false;
-		const clean = name.trim().slice(0, 80);
+		if (!this.requirePro() || typeof name !== 'string' || !name.trim()) return false;
+		const clean = name.replace(/\uFEFF/g, '').trim().slice(0, 80);
+		if (!clean) return false;
 		this.plugin.settings.savedFilters = this.plugin.settings.savedFilters.filter((f) => f.name !== clean);
 		this.plugin.settings.savedFilters.push({ name: clean, ...this.filter });
 		await this.plugin.saveSettings(); this.drawPro(); return true;

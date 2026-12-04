@@ -37,13 +37,17 @@ export class PocketMarkwhenView extends TextFileView {
 	}
 	setViewData(data: string, clear: boolean): void {
 		if (clear) this.clear();
-		this.data = data; this.loaded = data; this.sourceEl.value = data;
+		const text = typeof data === 'string' ? data : '';
+		this.data = text; this.loaded = text; this.sourceEl.value = text;
 		this.renderTimeline();
 	}
 	clear(): void {
 		this.data = ''; this.loaded = ''; this.sourceEl.value = '';
 		if (this.panel) { this.removeChild(this.panel); this.panel = null; }
 		this.timelineEl.empty();
+	}
+	onunload(): void {
+		if (this.panel) { this.removeChild(this.panel); this.panel = null; }
 	}
 	showTab(source: boolean): void {
 		this.contentEl.toggleClass('pocket-markwhen-mobile', Platform.isMobile);

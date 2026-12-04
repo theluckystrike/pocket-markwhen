@@ -40,7 +40,7 @@ export default class PocketMarkwhenPlugin extends Plugin {
 			this.registerInterval(window.setInterval(() => void pro.refresh(), 6 * 60 * 60 * 1000));
 		});
 	}
-	onunload(): void { resetPro(); }
+	onunload(): void { this.pro = null; resetPro(); }
 	async openTimeline(file: TFile): Promise<void> {
 		const leaf = this.app.workspace.getMostRecentLeaf() ?? this.app.workspace.getLeaf(true);
 		await leaf.setViewState({ type: VIEW_ID, state: { file: file.path }, active: true });

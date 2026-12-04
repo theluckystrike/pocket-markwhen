@@ -111,4 +111,13 @@ describe('timeline panel', () => {
 	});
 	it('uses the reference Sponsors terms', () => expect(SPONSORS).toMatchObject({ clientId: 'Ov23lic5UPGPZqhBlBGg', minMonthlyUsd: 5, oneTimeUsd: 15, oneTimeMonths: 0, scope: 'read:user' }));
 	it('drops malformed saved filters', () => expect(normalizeSettings({ savedFilters: [null, { name: 4 }] as never })).toEqual({ savedFilters: [] }));
+	it('deduplicates Windows backslash paths when combining files', async () => {
+		manager(true);
+		const app = App.createConfigured__({ files: { 'plans/trip.mw': '2026-03-01: A', 'plans/extra.mw': '2026-03-02: Rome' } });
+		const plugin = { app, settings: { savedFilters: [] }, saveSettings: vi.fn(async () => {}) } as unknown as PocketMarkwhenPlugin;
+		const el = document.body.createDiv();
+		const p = new TimelinePanel(el, plugin, [{ source: '2026-03-01: A', path: 'plans/trip.mw' }]); panels.push(p); p.load();
+		expect(await p.combine(['plans\\extra.mw', 'plans/extra.mw', 'plans\\trip.mw'])).toBe(true);
+		expect(el.querySelectorAll('.pocket-markwhen-event')).toHaveLength(2);
+	});
 });

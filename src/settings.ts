@@ -9,7 +9,17 @@ export interface SavedFilter extends TimelineFilter { name: string }
 export interface PocketMarkwhenSettings { savedFilters: SavedFilter[] }
 export const DEFAULT_SETTINGS: PocketMarkwhenSettings = { savedFilters: [] };
 export function normalizeSettings(saved: Partial<PocketMarkwhenSettings> | null | undefined): PocketMarkwhenSettings {
-	return { savedFilters: Array.isArray(saved?.savedFilters) ? saved.savedFilters.filter((f) => f && typeof f.name === 'string' && typeof f.from === 'string' && typeof f.to === 'string' && typeof f.tag === 'string').map((f) => ({ name: f.name.slice(0, 80), from: f.from, to: f.to, tag: f.tag })) : [] };
+	const rawList = saved && typeof saved === 'object' && Array.isArray(saved.savedFilters) ? saved.savedFilters : [];
+	const seen = new Set<string>();
+	const savedFilters: SavedFilter[] = [];
+	for (const f of rawList) {
+		if (!f || typeof f !== 'object' || typeof f.name !== 'string' || typeof f.from !== 'string' || typeof f.to !== 'string' || typeof f.tag !== 'string') continue;
+		const name = f.name.replace(/\uFEFF/g, '').trim().slice(0, 80);
+		if (!name || seen.has(name)) continue;
+		seen.add(name);
+		savedFilters.push({ name, from: f.from, to: f.to, tag: f.tag });
+	}
+	return { savedFilters };
 }
 export class PocketMarkwhenSettingTab extends PluginSettingTab {
 	constructor(app: ConstructorParameters<typeof PluginSettingTab>[0], public plugin: PocketMarkwhenPlugin) { super(app, plugin); }
